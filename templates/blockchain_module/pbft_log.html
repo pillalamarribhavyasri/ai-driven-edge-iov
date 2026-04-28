@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}PBFT Log — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="main-content" style="max-width:1000px; margin:0 auto;">
+  <div class="page-header">
+    <h1 class="page-title">🔄 PBFT Consensus Log</h1>
+    <p class="page-subtitle">Practical Byzantine Fault Tolerance consensus records (4 nodes, f=1)</p>
+  </div>
+  <div class="card">
+    {% if pbft_records %}
+    <div class="table-container">
+      <table>
+        <thead><tr><th>TX Hash</th><th>Phase</th><th>Nodes</th><th>Prepare</th><th>Commit</th><th>Status</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for p in pbft_records %}
+        <tr>
+          <td><span class="hash-text">{{ p.transaction.tx_hash|slice:":14" }}...</span></td>
+          <td>
+            <span class="badge {% if p.phase == 'complete' %}badge-green{% elif p.phase == 'failed' %}badge-red{% elif p.phase == 'commit' %}badge-blue{% else %}badge-orange{% endif %}">
+              {{ p.phase }}
+            </span>
+          </td>
+          <td>{{ p.node_count }}</td>
+          <td>{{ p.prepare_votes }}/{{ p.node_count }}</td>
+          <td>{{ p.commit_votes }}/{{ p.node_count }}</td>
+          <td>
+            {% if p.is_committed %}<span class="badge badge-green">✅ Committed</span>
+            {% else %}<span class="badge badge-red">❌ Not Committed</span>{% endif %}
+          </td>
+          <td style="font-size:11px; color:var(--text-muted);">{{ p.initiated_at|timesince }} ago</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">🔄</div><div class="empty-state-text">No PBFT records yet</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

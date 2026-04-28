@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Encrypt Data — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <a href="{% url 'security:dashboard' %}" class="sidebar-link"><span class="icon">🔒</span> Dashboard</a>
+      <a href="{% url 'security:encrypt' %}" class="sidebar-link active"><span class="icon">🔐</span> Encrypt Data</a>
+      <a href="{% url 'security:zkp' %}" class="sidebar-link"><span class="icon">🔑</span> ZKP Verify</a>
+      <a href="{% url 'security:access_control' %}" class="sidebar-link"><span class="icon">🛡️</span> Access Control</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🔐 Data Encryption</h1>
+      <p class="page-subtitle">Fernet (AES-128) symmetric encryption for IoV data</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔐 Encrypt Data</div>
+        <form id="encryptForm">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Data Type</label>
+            <select name="data_type" class="form-control">
+              <option value="sensor_data">Sensor Data</option>
+              <option value="location">Location Data</option>
+              <option value="vehicle_info">Vehicle Information</option>
+              <option value="message">Message</option>
+              <option value="hazard_report">Hazard Report</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Plaintext Data</label>
+            <textarea name="plaintext" class="form-control" rows="5" placeholder="Enter data to encrypt..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="encBtn">
+            🔐 Encrypt with Fernet/AES
+          </button>
+        </form>
+        <div id="encResult" style="display:none; margin-top:20px;"></div>
+      </div>
+      <div class="card" style="border-color:rgba(245,158,11,0.3);">
+        <div class="card-title">🛡️ Encryption Details</div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+          <p style="margin-bottom:12px;">All IoV data is encrypted using <strong style="color:var(--accent-orange);">Fernet symmetric encryption</strong> which uses AES-128-CBC with HMAC-SHA256 for authentication.</p>
+          <div style="background:rgba(15,22,41,0.8); border-radius:8px; padding:14px; font-family:monospace; font-size:11px; margin-bottom:12px;">
+            <div style="color:var(--accent-cyan);">Algorithm: AES-128-CBC</div>
+            <div style="color:var(--accent-cyan);">Auth: HMAC-SHA256</div>
+            <div style="color:var(--accent-cyan);">Key Size: 128 bits</div>
+            <div style="color:var(--accent-cyan);">Format: Fernet Token (URL-safe Base64)</div>
+          </div>
+          <p>The encrypted ciphertext is stored in the database and can only be decrypted with the system key.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById('encryptForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('encBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Encrypting...';
+
+  const formData = new FormData(this);
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  try {
+    const res = await fetch("{% url 'security:encrypt' %}", {
+      method: 'POST', body: formData,
+      headers: {'X-CSRFToken': csrfToken}
+    });
+    const data = await res.json();
+    document.getElementById('encResult').style.display = 'block';
+    document.getElementById('encResult').innerHTML = `
+      <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:16px;">
+        <div style="font-weight:700; color:var(--accent-green); margin-bottom:10px;">✅ Encrypted Successfully</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Encrypted Output:</div>
+        <div class="hash-text" style="font-size:11px; word-break:break-all;">${data.encrypted}</div>
+        <div style="margin-top:10px; font-size:12px;">Method: <span style="color:var(--accent-orange); font-weight:600;">${data.method}</span></div>
+      </div>`;
+  } catch(err) {
+    document.getElementById('encResult').innerHTML = '<div class="alert alert-error">Encryption failed.</div>';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🔐 Encrypt with Fernet/AES';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}ZKP — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <a href="{% url 'security:dashboard' %}" class="sidebar-link"><span class="icon">🔒</span> Dashboard</a>
+      <a href="{% url 'security:encrypt' %}" class="sidebar-link"><span class="icon">🔐</span> Encrypt Data</a>
+      <a href="{% url 'security:zkp' %}" class="sidebar-link active"><span class="icon">🔑</span> ZKP Verify</a>
+      <a href="{% url 'security:access_control' %}" class="sidebar-link"><span class="icon">🛡️</span> Access Control</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🔑 Zero-Knowledge Proof</h1>
+      <p class="page-subtitle">Prove identity without revealing secrets — simulated ZKP verification</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔑 Run ZKP Verification</div>
+        <form id="zkpForm">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Secret Value (never transmitted)</label>
+            <input type="password" name="secret_value" id="secretInput" class="form-control" placeholder="Enter your secret..." required>
+          </div>
+          <div style="background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; margin-bottom:16px; font-size:12px; color:var(--text-secondary);">
+            🔐 Your secret is <strong>never sent</strong> to the server. Only the cryptographic proof hash is verified.
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="zkpBtn">
+            🚀 Generate & Verify Proof
+          </button>
+        </form>
+
+        <div id="zkpResult" style="display:none; margin-top:20px;"></div>
+      </div>
+
+      <div class="card" style="border-color:rgba(139,92,246,0.3);">
+        <div class="card-title">🧠 How ZKP Works</div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+          <p>Zero-Knowledge Proofs allow one party (prover) to convince another (verifier) that a statement is true without revealing any information beyond the truth of the statement.</p>
+          <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; gap:12px;">
+              <span style="font-size:20px;">1️⃣</span>
+              <div><div style="font-weight:600; color:var(--text-primary);">Challenge Generation</div><div style="font-size:12px;">Server sends random 128-bit challenge nonce</div></div>
+            </div>
+            <div style="display:flex; gap:12px;">
+              <span style="font-size:20px;">2️⃣</span>
+              <div><div style="font-weight:600; color:var(--text-primary);">Proof Computation</div><div style="font-size:12px;">Client computes SHA-256(secret || challenge)</div></div>
+            </div>
+            <div style="display:flex; gap:12px;">
+              <span style="font-size:20px;">3️⃣</span>
+              <div><div style="font-weight:600; color:var(--text-primary);">Verification</div><div style="font-size:12px;">Server verifies proof without ever seeing the secret</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById('zkpForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('zkpBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Verifying...';
+
+  const formData = new FormData(this);
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  formData.append('csrfmiddlewaretoken', csrfToken);
+
+  try {
+    const res = await fetch("{% url 'security:zkp' %}", {
+      method: 'POST',
+      body: formData,
+      headers: {'X-CSRFToken': csrfToken}
+    });
+    const data = await res.json();
+
+    document.getElementById('zkpResult').style.display = 'block';
+    document.getElementById('zkpResult').innerHTML = `
+      <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:16px;">
+        <div style="font-weight:700; color:var(--accent-green); margin-bottom:12px;">✅ ZKP Verification Complete</div>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Challenge</span><span class="hash-text">${data.challenge.slice(0,16)}...</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Proof Hash</span><span class="hash-text">${data.proof_hash}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Verified</span><span style="color:${data.verified ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:700;">${data.verified ? '✅ YES' : '❌ NO'}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Time</span><span style="font-weight:600;">${data.time_ms}ms</span></div>
+        </div>
+      </div>`;
+  } catch(err) {
+    document.getElementById('zkpResult').style.display = 'block';
+    document.getElementById('zkpResult').innerHTML = '<div class="alert alert-error">Verification failed. Try again.</div>';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🚀 Generate & Verify Proof';
+});
+</script>
+{% endblock %}

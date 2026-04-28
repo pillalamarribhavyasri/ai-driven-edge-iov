@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Submit Task — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tasks</div>
+      <a href="{% url 'tasks:list' %}" class="sidebar-link"><span class="icon">📋</span> My Reports</a>
+      <a href="{% url 'tasks:submit' %}" class="sidebar-link active"><span class="icon">➕</span> Submit Report</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">➕ Submit Compute Report</h1>
+      <p class="page-subtitle">DDQN will intelligently route task to optimal processing node</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Task Type</label>
+            <select name="task_type" class="form-control">
+              <option value="general">General Computation</option>
+              <option value="image_processing">Image Processing</option>
+              <option value="ml_inference">ML Inference</option>
+              <option value="data_analytics">Data Analytics</option>
+              <option value="sensor_fusion">Sensor Fusion</option>
+              <option value="navigation">Navigation Optimization</option>
+              <option value="hazard_detection">Hazard Detection</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-control">
+                <option value="low">🟢 Low</option>
+                <option value="normal" selected>🟡 Normal</option>
+                <option value="high">🔴 High</option>
+                <option value="critical">⛔ Critical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Data Size (MB)</label>
+              <input type="number" name="data_size" class="form-control" value="1.0" step="0.5" min="0.1" max="100">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">CPU Required (%)</label>
+            <input type="number" name="cpu_required" class="form-control" value="10.0" step="1" min="1" max="100">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">
+            🚀 Submit Report (DDQN will decide routing)
+          </button>
+        </form>
+      </div>
+      <div class="card" style="border-color:rgba(16,185,129,0.3);">
+        <div class="card-title">🤖 DDQN Routing Logic</div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+          <p>The DDQN agent evaluates five state parameters:</p>
+          <ul style="margin:12px 0; padding-left:20px; display:flex; flex-direction:column; gap:6px;">
+            <li><strong style="color:var(--accent-blue);">Task Priority</strong> — Critical/High favors Edge</li>
+            <li><strong style="color:var(--accent-blue);">Server Load</strong> — High load favors Cloud</li>
+            <li><strong style="color:var(--accent-blue);">Distance</strong> — Far vehicles go to Cloud</li>
+            <li><strong style="color:var(--accent-blue);">Network Latency</strong> — Good network enables Cloud</li>
+            <li><strong style="color:var(--accent-blue);">Task Size</strong> — Large tasks prefer Cloud</li>
+          </ul>
+          <div style="background:rgba(15,22,41,0.8); border-radius:8px; padding:14px; font-family:monospace; font-size:11px; margin-top:8px;">
+            <div style="color:var(--accent-green);">IF priority==CRITICAL AND load&lt;75%:</div>
+            <div style="color:var(--text-secondary); padding-left:16px;">→ process at EDGE (⚡ fast)</div>
+            <div style="color:var(--accent-orange); margin-top:6px;">ELSE IF load&gt;=95%:</div>
+            <div style="color:var(--text-secondary); padding-left:16px;">→ offload to CLOUD (☁️ scalable)</div>
+            <div style="color:var(--accent-blue); margin-top:6px;">ELSE:</div>
+            <div style="color:var(--text-secondary); padding-left:16px;">→ argmax(Q_edge, Q_cloud)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

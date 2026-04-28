@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Performance — Admin{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Admin Panel</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'admin_panel:hazard_list' %}" class="sidebar-link"><span class="icon">⚠️</span> Hazards</a>
+      <a href="{% url 'admin_panel:performance' %}" class="sidebar-link active"><span class="icon">📊</span> Performance</a>
+      <a href="{% url 'admin_panel:blockchain' %}" class="sidebar-link"><span class="icon">⛓️</span> Blockchain</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">📊 System Performance</h1>
+      <p class="page-subtitle">DDQN decision outcomes, latency, energy and task distribution metrics</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-icon green">⚡</div>
+        <div class="stat-value">{{ perf_stats.edge_avg_latency }}ms</div>
+        <div class="stat-label">Edge Avg Latency</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">☁️</div>
+        <div class="stat-value">{{ perf_stats.cloud_avg_latency }}ms</div>
+        <div class="stat-label">Cloud Avg Latency</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon orange">⚡</div>
+        <div class="stat-value">{{ avg_latency }}ms</div>
+        <div class="stat-label">DDQN Overall Avg</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">🎯</div>
+        <div class="stat-value">{{ perf_stats.ddqn_accuracy }}%</div>
+        <div class="stat-label">DDQN Accuracy</div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-title">🤖 Recent DDQN Decisions</div>
+      {% if recent_decisions %}
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Task ID</th><th>Priority</th><th>Load%</th><th>Distance</th><th>Decision</th><th>Q-Edge</th><th>Q-Cloud</th><th>Latency</th><th>Energy</th><th>Reward</th><th>Time</th></tr></thead>
+          <tbody>
+          {% for d in recent_decisions %}
+          <tr>
+            <td><span class="hash-text" style="font-size:10px;">{{ d.task_id|slice:":12" }}</span></td>
+            <td><span class="badge badge-purple">{{ d.task_priority }}</span></td>
+            <td>{{ d.server_load|floatformat:0 }}%</td>
+            <td>{{ d.distance|floatformat:1 }}km</td>
+            <td>
+              <span class="decision-badge {% if d.decision == 'EDGE' %}decision-edge{% else %}decision-cloud{% endif %}">
+                {% if d.decision == 'EDGE' %}⚡{% else %}☁️{% endif %} {{ d.decision }}
+              </span>
+            </td>
+            <td style="font-family:monospace; font-size:11px; color:var(--accent-green);">{{ d.q_value_edge }}</td>
+            <td style="font-family:monospace; font-size:11px; color:var(--accent-blue);">{{ d.q_value_cloud }}</td>
+            <td>{{ d.latency_result }}ms</td>
+            <td>{{ d.energy_result }}J</td>
+            <td style="color:{% if d.reward > 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}; font-weight:700;">{{ d.reward }}</td>
+            <td style="font-size:10px; color:var(--text-muted);">{{ d.created_at|timesince }} ago</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-state-text">No decisions recorded</div></div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Performance Overview</div>
+      <div class="grid-3">
+        <div>
+          <div class="flex-between mb-1"><span class="text-secondary text-sm">⚡ Edge Tasks</span><span style="font-weight:700; color:var(--accent-green);">{{ perf_stats.edge_tasks_percent }}%</span></div>
+          <div class="progress-bar-container"><div class="progress-bar green" style="width:{{ perf_stats.edge_tasks_percent }}%;"></div></div>
+        </div>
+        <div>
+          <div class="flex-between mb-1"><span class="text-secondary text-sm">☁️ Cloud Tasks</span><span style="font-weight:700; color:var(--accent-blue);">{{ perf_stats.cloud_tasks_percent }}%</span></div>
+          <div class="progress-bar-container"><div class="progress-bar" style="width:{{ perf_stats.cloud_tasks_percent }}%;"></div></div>
+        </div>
+        <div>
+          <div class="flex-between mb-1"><span class="text-secondary text-sm">🎯 DDQN Accuracy</span><span style="font-weight:700; color:var(--accent-purple);">{{ perf_stats.ddqn_accuracy }}%</span></div>
+          <div class="progress-bar-container"><div class="progress-bar" style="width:{{ perf_stats.ddqn_accuracy }}%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

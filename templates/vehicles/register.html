@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Register Vehicle — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="auth-container auth-bg-shapes">
+  <div class="auth-box" style="max-width:520px;">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🚗</div>
+      <h1 class="auth-title">Register Vehicle</h1>
+      <p class="auth-subtitle">Join the IoV Edge Computing Network</p>
+    </div>
+
+    <form method="post" autocomplete="off">
+      {% csrf_token %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="e.g. vehicle_user1" required value="{{ username|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" value="{{ email|default:'' }}">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Strong password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="password2" class="form-control" placeholder="Repeat password" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Vehicle Type</label>
+          <select name="vehicle_type" class="form-control">
+            <option value="Car"{% if vehicle_type == 'Car' %} selected{% endif %}>🚗 Car</option>
+            <option value="Truck"{% if vehicle_type == 'Truck' %} selected{% endif %}>🚛 Truck</option>
+            <option value="Bus"{% if vehicle_type == 'Bus' %} selected{% endif %}>🚌 Bus</option>
+            <option value="Motorcycle"{% if vehicle_type == 'Motorcycle' %} selected{% endif %}>🏍️ Motorcycle</option>
+            <option value="Emergency"{% if vehicle_type == 'Emergency' %} selected{% endif %}>🚑 Emergency</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" placeholder="e.g. Sector 5, Delhi" value="{{ location|default:'' }}">
+        </div>
+      </div>
+
+      <div style="background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; margin-bottom:20px; font-size:12px; color:var(--text-secondary);">
+        🔐 A unique Vehicle ID will be auto-assigned. Your data is secured with blockchain.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        🚀 Register & Join Network
+      </button>
+    </form>
+
+    <div style="text-align:center; margin-top:20px; font-size:13px; color:var(--text-muted);">
+      Already registered?
+      <a href="{% url 'vehicles:login' %}" style="color:var(--accent-blue); font-weight:600; text-decoration:none;">Login here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

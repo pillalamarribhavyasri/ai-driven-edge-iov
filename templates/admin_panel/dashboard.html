@@ -1,0 +1,437 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Admin Panel</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'admin_panel:user_list' %}" class="sidebar-link"><span class="icon">👥</span> Users</a>
+      <a href="{% url 'admin_panel:hazard_list' %}" class="sidebar-link"><span class="icon">⚠️</span> Hazard Reports
+        {% if pending_hazards > 0 %}<span class="nav-badge" style="margin-left:auto;">{{ pending_hazards }}</span>{% endif %}
+      </a>
+      <a href="{% url 'admin_panel:blockchain' %}" class="sidebar-link"><span class="icon">⛓️</span> Blockchain</a>
+      <a href="{% url 'admin_panel:performance' %}" class="sidebar-link"><span class="icon">📊</span> Performance</a>
+      <a href="{% url 'admin_panel:nodes' %}" class="sidebar-link"><span class="icon">🖥️</span> Nodes</a>
+      <a href="{% url 'admin_panel:audit_log' %}" class="sidebar-link"><span class="icon">📋</span> Audit Log</a>
+      <a href="{% url 'admin_panel:broadcast' %}" class="sidebar-link"><span class="icon">📢</span> Broadcast</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header flex-between flex-wrap" style="gap:12px;">
+      <div>
+        <h1 class="page-title">🛡️ Admin Control Panel</h1>
+        <p class="page-subtitle">IoV Blockchain-Edge Computing System — Administrator Dashboard</p>
+      </div>
+      <a href="{% url 'admin_panel:broadcast' %}" class="btn btn-warning">📢 Broadcast Alert</a>
+    </div>
+
+    <!-- Key Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Registered Vehicles</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-value">{{ pending_hazards }}</div>
+        <div class="stat-label">Pending Hazards</div>
+        {% if pending_hazards > 0 %}<div class="stat-change up">Requires action</div>{% endif %}
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">🧱</div>
+        <div class="stat-value">{{ total_blocks }}</div>
+        <div class="stat-label">Blockchain Blocks</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">🔄</div>
+        <div class="stat-value">{{ total_decisions }}</div>
+        <div class="stat-label">DDQN Decisions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📄</div>
+        <div class="stat-value">{{ total_txs }}</div>
+        <div class="stat-label">Total Transactions</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon orange">⚡</div>
+        <div class="stat-value">{{ avg_latency }}ms</div>
+        <div class="stat-label">Avg DDQN Latency</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">⚡</div>
+        <div class="stat-value">{{ edge_tasks }}</div>
+        <div class="stat-label">Edge Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">☁️</div>
+        <div class="stat-value">{{ cloud_tasks }}</div>
+        <div class="stat-label">Cloud Tasks</div>
+      </div>
+    </div>
+
+    <!-- Edge Servers -->
+    <div class="card mb-3">
+      <div class="card-title flex-between">
+        🖥️ Edge Server Status
+        <a href="{% url 'admin_panel:nodes' %}" class="btn btn-outline btn-sm">Manage Nodes</a>
+      </div>
+      <div class="grid-3">
+        {% for srv in edge_servers %}
+        <div class="server-card">
+          <div class="flex-between mb-1">
+            <span style="font-weight:700; font-size:14px;">{{ srv.name }}</span>
+            <span class="server-status-dot status-{{ srv.status }}"></span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">{{ srv.location }}</div>
+          <div class="flex-between mb-1">
+            <span class="text-sm text-secondary">Load</span>
+            <span style="font-weight:700; color:{% if srv.load_percentage > 80 %}var(--accent-red){% else %}var(--accent-green){% endif %};">{{ srv.load_percentage|floatformat:1 }}%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar {% if srv.load_percentage > 80 %}red{% elif srv.load_percentage > 60 %}orange{% else %}green{% endif %}" style="width:{{ srv.load_percentage }}%;"></div>
+          </div>
+        </div>
+        {% empty %}
+        <div style="grid-column:span 3; text-align:center; color:var(--text-muted); padding:20px;">No edge servers added yet</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Simulation Features -->
+    <div class="grid-2 mb-3">
+      <!-- Live Vehicle Feed -->
+      <div class="card">
+        <div class="card-title flex-between">
+          📡 Live Vehicle Feed & Control
+          <div class="flex-wrap" style="gap:10px; display:flex; align-items:center;">
+            <button id="sim-toggle-btn" class="btn btn-outline btn-sm" onclick="toggleSimulation()">Loading...</button>
+            <span class="badge" id="sim-status-indicator">OFFLINE</span>
+          </div>
+        </div>
+        <!-- Real-Time Map -->
+        <div id="iov-map" style="height: 350px; background: #0b111e; border-bottom: 1px solid rgba(255,255,255,0.05);"></div>
+        <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+          <table class="data-table" style="font-size: 13px;">
+            <thead>
+              <tr>
+                <th>Vehicle ID</th>
+                <th>Location</th>
+                <th>Speed</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="vehicle-feed-body">
+              <tr><td colspan="5" class="text-center">Initializing simulation feed...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DDQN Reward Graph -->
+      <div class="card">
+        <div class="card-title flex-between">
+          🧠 DDQN Performance (Reward)
+          <div style="font-size: 11px; color: var(--text-muted);">Updates every 3s</div>
+        </div>
+        <div style="height: 300px; padding: 10px;">
+          <canvas id="rewardChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3 mb-3">
+      <!-- Node Status / CPU Usage -->
+      <div class="card col-span-2">
+        <div class="card-title">🖥️ Node Activity & System Health</div>
+        <div class="grid-3" id="nodes-container">
+          <!-- Populated by AJAX -->
+        </div>
+      </div>
+
+      <!-- Device Activity Stream -->
+      <div class="card">
+        <div class="card-title">📡 Activity Stream</div>
+        <div id="activity-stream" style="display:flex; flex-direction:column; gap:10px; font-size:12px;">
+          <!-- Populated by AJAX -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing Grid-2 (Hazards & Audit) -->
+    <div class="grid-2">
+        <!-- ... existing content ... -->
+      <!-- Pending Hazards Quick View -->
+      <div class="card">
+        <div class="card-title flex-between">
+          ⚠️ Pending Hazard Reports
+          <a href="{% url 'admin_panel:hazard_list' %}?status=pending" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        {% if pending_hazards > 0 %}
+        <div style="font-size:13px; color:var(--text-secondary); text-align:center; padding:12px;">
+          <span style="font-size:36px; font-weight:800; color:var(--accent-orange);">{{ pending_hazards }}</span>
+          <div style="margin-top:8px;">hazard reports awaiting admin review</div>
+          <a href="{% url 'admin_panel:hazard_list' %}?status=pending" class="btn btn-warning" style="margin-top:12px;">Review Now →</a>
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-text">All hazards reviewed</div></div>
+        {% endif %}
+      </div>
+
+      <!-- Recent Audit -->
+      <div class="card">
+        <div class="card-title flex-between">
+          📋 Security Audit Log
+          <a href="{% url 'admin_panel:audit_log' %}" class="btn btn-outline btn-sm">Full Log</a>
+        </div>
+        {% if recent_audit %}
+        <div style="display:flex; flex-direction:column; gap:8px; max-height:250px; overflow-y:auto;">
+          {% for log in recent_audit %}
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(30,45,74,0.4);">
+            <div>
+              <span class="badge {% if log.success %}badge-green{% else %}badge-red{% endif %}" style="font-size:10px; margin-right:8px;">{{ log.action }}</span>
+              <span style="font-size:12px; color:var(--text-secondary);">{{ log.description|truncatechars:40 }}</span>
+            </div>
+            <span style="font-size:10px; color:var(--text-muted);">{{ log.timestamp|timesince }} ago</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-state-text">No audit entries</div></div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  let rewardChart;
+  let iovMap;
+  let vehicleMarkers = {};
+  let isSimActive = false;
+  
+  function initMap() {
+    // Center on Hyderabad
+    iovMap = L.map('iov-map', {
+        zoomControl: false,
+        attributionControl: false
+    }).setView([17.3850, 78.4867], 13);
+    
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19
+    }).addTo(iovMap);
+    
+    L.control.zoom({ position: 'bottomright' }).addTo(iovMap);
+  }
+
+  function toggleSimulation() {
+    const action = isSimActive ? 'stop' : 'start';
+    fetch(`{% url 'admin_panel:toggle_simulation' %}?action=${action}`)
+      .then(r => r.json())
+      .then(data => {
+        updateDashboard(); // Refresh UI immediate
+      });
+  }
+
+  function initChart() {
+    const ctx = document.getElementById('rewardChart').getContext('2d');
+    rewardChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'DDQN Reward',
+          data: [],
+          borderColor: '#4e73df',
+          backgroundColor: 'rgba(78, 115, 223, 0.1)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { 
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#94a3b8' }
+          },
+          x: { 
+            grid: { display: false },
+            ticks: { color: '#94a3b8' }
+          }
+        }
+      }
+    });
+  }
+
+  function updateDashboard() {
+    fetch('{% url "admin_panel:simulation_data" %}')
+      .then(response => response.json())
+      .then(data => {
+        // 1. Update Vehicle Feed
+        const feedBody = document.getElementById('vehicle-feed-body');
+        if (feedBody) {
+          feedBody.innerHTML = '';
+          data.vehicles.forEach(v => {
+            feedBody.innerHTML += `
+              <tr>
+                <td style="font-weight:700; color:var(--accent-blue);">${v.vehicle_id}</td>
+                <td>${v.location}</td>
+                <td>${v.speed} <span style="font-size:10px;">km/h</span></td>
+                <td><span class="badge ${v.hazard ? 'badge-red' : 'badge-green'}">${v.hazard ? 'HAZARD' : 'NORMAL'}</span></td>
+                <td style="color:var(--text-muted);">${v.time}</td>
+              </tr>
+            `;
+          });
+        }
+
+        // 2. Update Reward Chart
+        if (rewardChart && data.rewards.length > 0) {
+          const labels = data.rewards.map(r => r.timestamp);
+          const rewards = data.rewards.map(r => r.reward);
+          rewardChart.data.labels = labels;
+          rewardChart.data.datasets[0].data = rewards;
+          rewardChart.update('none');
+        }
+
+        // 3. Update Activity Stream
+        const activityStream = document.getElementById('activity-stream');
+        if (activityStream) {
+          activityStream.innerHTML = '';
+          data.activity.forEach(a => {
+            const icon = a.type === 'hazard' ? '⚠️' : '📂';
+            const color = a.type === 'hazard' ? 'var(--accent-red)' : 'var(--text-secondary)';
+            activityStream.innerHTML += `
+              <div style="padding:8px; background:rgba(255,255,255,0.03); border-radius:6px; border-left:3px solid ${color};">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span style="font-weight:600;">${icon} ${a.type.toUpperCase()}</span>
+                  <span style="font-size:10px; color:var(--text-muted);">${a.time}</span>
+                </div>
+                <div style="font-size:11px;">${a.msg}</div>
+              </div>
+            `;
+          });
+        }
+
+        // 4. Update Node Status
+        const nodesContainer = document.getElementById('nodes-container');
+        if (nodesContainer) {
+          nodesContainer.innerHTML = '';
+          data.nodes.forEach(node => {
+            const loadColor = node.cpu > 70 ? 'var(--accent-red)' : (node.cpu > 40 ? 'var(--accent-orange)' : 'var(--accent-green)');
+            nodesContainer.innerHTML += `
+              <div class="server-card">
+                <div class="flex-between mb-1">
+                  <span style="font-weight:700; font-size:13px;">${node.name}</span>
+                  <span class="badge ${node.status === 'LIVE' ? 'badge-green' : 'badge-red'}" style="font-size:9px;">${node.status}</span>
+                </div>
+                <div class="flex-between mb-1" style="font-size:11px;">
+                  <span>CPU: <b style="color:${loadColor}">${node.cpu}%</b></span>
+                  <span>Lat: <b>${node.delay}ms</b></span>
+                </div>
+                <div class="progress-bar-container" style="height:4px;">
+                  <div class="progress-bar" style="width:${node.cpu}%; background:${loadColor};"></div>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        // 5. Update Map Markers
+        data.vehicles.forEach(v => {
+            const coords = v.location.split(',').map(c => parseFloat(c.trim()));
+            if (!isNaN(coords[0]) && !isNaN(coords[1])) {
+                if (vehicleMarkers[v.vehicle_id]) {
+                    vehicleMarkers[v.vehicle_id].setLatLng(coords);
+                } else {
+                    const icon = L.divIcon({
+                        className: 'v-marker ' + (v.hazard ? 'hazard' : ''),
+                        html: `<div class="marker-pin"></div><div class="marker-label">${v.vehicle_id.split('-').pop()}</div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    });
+                    vehicleMarkers[v.vehicle_id] = L.marker(coords, { icon: icon }).addTo(iovMap)
+                        .bindPopup(`<b>${v.vehicle_id}</b><br>Speed: ${v.speed} km/h<br>Status: ${v.hazard ? 'HAZARD' : 'NORMAL'}`);
+                }
+            }
+        });
+
+        // 6. Update Simulator Toggle Button & Badge
+        isSimActive = data.is_sim_running;
+        const btn = document.getElementById('sim-toggle-btn');
+        const badge = document.getElementById('sim-status-indicator');
+        if (isSimActive) {
+            btn.innerText = '⏹ Stop Simulation';
+            btn.className = 'btn btn-outline btn-sm btn-danger';
+            badge.innerText = '● LIVE SIMULATION';
+            badge.className = 'badge badge-green';
+        } else {
+            btn.innerText = '▶ Start Simulation';
+            btn.className = 'btn btn-outline btn-sm btn-success';
+            badge.innerText = 'OFFLINE';
+            badge.className = 'badge';
+        }
+
+      })
+      .catch(err => console.error('Error fetching dashboard data:', err));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initChart();
+    initMap();
+    updateDashboard();
+    setInterval(updateDashboard, 3000);
+  });
+</script>
+<style>
+  #iov-map { color: #000; }
+  .v-marker { position: relative; }
+  .marker-pin {
+      width: 12px;
+      height: 12px;
+      background: var(--accent-blue);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+  .v-marker.hazard .marker-pin { background: var(--accent-red); animation: pulse-red 1s infinite; }
+  .marker-label {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 9px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+  }
+  @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  .btn-success { border-color: #22c55e; color: #22c55e; }
+  .btn-success:hover { background: #22c55e; color: #fff; }
+  .btn-danger { border-color: #ef4444; color: #ef4444; }
+  .btn-danger:hover { background: #ef4444; color: #fff; }
+  .badge-red { background: rgba(239, 68, 68, 0.2); color: #ef4444 !important; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .badge-green { background: rgba(34, 197, 94, 0.2); color: #22c55e !important; border: 1px solid rgba(34, 197, 94, 0.3); }
+  .text-center { text-align: center; padding: 20px; color: var(--text-muted); }
+  .col-span-2 { grid-column: span 2; }
+  .data-table th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); }
+</style>
+{% endblock %}

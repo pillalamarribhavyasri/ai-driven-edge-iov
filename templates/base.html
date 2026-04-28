@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}IoV Edge Computing System{% endblock %}</title>
+  <meta name="description" content="Blockchain-Enabled Edge Computing System for Internet of Vehicles with DDQN Intelligence">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{% url 'vehicles:dashboard' %}" class="navbar-brand">
+    <div class="brand-icon">🔗</div>
+    <span class="brand-text">IoV EdgeChain</span>
+  </a>
+
+  {% if user.is_authenticated %}
+  <ul class="nav-links">
+    {% with profile=user.vehicle_profile %}
+    {% if profile.role == 'admin' %}
+      <li><a href="{% url 'admin_panel:dashboard' %}">🏠 Dashboard</a></li>
+      <li><a href="{% url 'admin_panel:hazard_list' %}">⚠️ Hazards</a></li>
+      <li><a href="{% url 'admin_panel:performance' %}">📊 Performance</a></li>
+      <li><a href="{% url 'admin_panel:blockchain' %}">⛓️ Blockchain</a></li>
+      <li><a href="{% url 'admin_panel:user_list' %}">👥 Users</a></li>
+    {% else %}
+      <li><a href="{% url 'vehicles:dashboard' %}">🏠 Dashboard</a></li>
+      <li><a href="{% url 'vehicles:submit_hazard' %}">🚨 Report Hazard</a></li>
+      <li>
+        <a href="{% url 'vehicles:alerts' %}" class="notification-indicator">
+          🔔 Alerts
+          {% with unread=user.received_alerts.filter %}
+            <span class="nav-badge">!</span>
+          {% endwith %}
+        </a>
+      </li>
+      <li><a href="{% url 'tasks:list' %}">📋 Reports</a></li>
+      <li><a href="{% url 'blockchain:dashboard' %}">⛓️ Blockchain</a></li>
+
+    {% endif %}
+    {% endwith %}
+  </ul>
+  <div class="nav-user">
+    <div class="user-avatar">{{ user.username|first|upper }}</div>
+    <span style="font-size:13px; color:var(--text-secondary)">{{ user.username }}</span>
+    <a href="{% url 'vehicles:logout' %}" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+  {% endif %}
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div style="padding: 12px 32px 0; position:sticky; top:64px; z-index:999;">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+    {% if message.tags == 'error' %}⛔{% elif message.tags == 'success' %}✅{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<script>
+// Auto-dismiss alerts
+document.querySelectorAll('.alert').forEach(el => {
+  setTimeout(() => el.style.transition = 'opacity 0.5s', 3000);
+  setTimeout(() => el.style.opacity = '0', 3500);
+  setTimeout(() => el.remove(), 4000);
+});
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

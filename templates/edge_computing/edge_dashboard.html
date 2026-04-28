@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Edge Computing Dashboard — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Edge Computing</div>
+      <a href="{% url 'edge:dashboard' %}" class="sidebar-link active"><span class="icon">⚡</span> Overview</a>
+      <a href="{% url 'edge:run_ddqn' %}" class="sidebar-link"><span class="icon">🤖</span> Run DDQN</a>
+      
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header flex-between">
+      <div>
+        <h1 class="page-title">⚡ Edge Computing Dashboard</h1>
+        <p class="page-subtitle">DDQN-based intelligent task offloading & edge server management</p>
+      </div>
+      <a href="{% url 'edge:run_ddqn' %}" class="btn btn-primary">🤖 Run DDQN</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-value">{{ total_decisions }}</div>
+        <div class="stat-label">Total DDQN Decisions</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">⚡</div>
+        <div class="stat-value">{{ edge_count }}</div>
+        <div class="stat-label">Edge Processed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">☁️</div>
+        <div class="stat-value">{{ cloud_count }}</div>
+        <div class="stat-label">Cloud Offloaded</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">🎯</div>
+        <div class="stat-value">{{ perf_stats.ddqn_accuracy }}%</div>
+        <div class="stat-label">DDQN Accuracy</div>
+      </div>
+    </div>
+
+    <!-- Edge Servers -->
+    <div class="card mb-3">
+      <div class="card-title">🖥️ Edge Servers</div>
+      {% if servers %}
+      <div class="grid-3">
+        {% for srv in servers %}
+        <div class="server-card">
+          <div class="flex-between mb-1">
+            <span style="font-weight:700;">{{ srv.name }}</span>
+            <span class="server-status-dot status-{{ srv.status }}"></span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">{{ srv.location }}</div>
+          <div class="flex-between mb-1">
+            <span class="text-sm text-secondary">Load</span>
+            <span style="font-weight:700; color:{% if srv.load_percentage > 80 %}var(--accent-red){% elif srv.load_percentage > 60 %}var(--accent-orange){% else %}var(--accent-green){% endif %};">
+              {{ srv.load_percentage|floatformat:1 }}%
+            </span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar {% if srv.load_percentage > 80 %}red{% elif srv.load_percentage > 60 %}orange{% else %}green{% endif %}" style="width:{{ srv.load_percentage }}%;"></div>
+          </div>
+          <div class="flex-between mt-1">
+            <span class="badge {% if srv.status == 'online' %}badge-green{% elif srv.status == 'overloaded' %}badge-red{% else %}badge-gray{% endif %}">{{ srv.status }}</span>
+            <span class="text-xs text-muted">{{ srv.ip_address }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-state-icon">🖥️</div><div class="empty-state-text">No edge servers configured</div></div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Decisions -->
+    <div class="card">
+      <div class="card-title">🤖 Recent DDQN Decisions</div>
+      {% if recent_decisions %}
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Task ID</th><th>Priority</th><th>Load%</th><th>Decision</th><th>Q-Edge</th><th>Q-Cloud</th><th>Latency</th><th>Energy</th><th>Reward</th></tr>
+          </thead>
+          <tbody>
+          {% for d in recent_decisions %}
+          <tr>
+            <td><span class="hash-text" style="font-size:10px;">{{ d.task_id|slice:":14" }}</span></td>
+            <td><span class="badge badge-purple">{{ d.task_priority }}</span></td>
+            <td>{{ d.server_load|floatformat:0 }}%</td>
+            <td>
+              <span class="decision-badge {% if d.decision == 'EDGE' %}decision-edge{% else %}decision-cloud{% endif %}">
+                {% if d.decision == 'EDGE' %}⚡{% else %}☁️{% endif %} {{ d.decision }}
+              </span>
+            </td>
+            <td style="font-family:monospace; font-size:12px; color:var(--accent-green);">{{ d.q_value_edge }}</td>
+            <td style="font-family:monospace; font-size:12px; color:var(--accent-blue);">{{ d.q_value_cloud }}</td>
+            <td>{{ d.latency_result }}ms</td>
+            <td>{{ d.energy_result }}J</td>
+            <td style="color:{% if d.reward > 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}; font-weight:700;">{{ d.reward }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-state-text">No DDQN decisions yet</div></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

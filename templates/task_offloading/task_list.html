@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Task Offloading — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tasks</div>
+      <a href="{% url 'tasks:list' %}" class="sidebar-link active"><span class="icon">📋</span> My Report</a>
+      <a href="{% url 'tasks:submit' %}" class="sidebar-link"><span class="icon">➕</span> Submit Report</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'edge:dashboard' %}" class="sidebar-link"><span class="icon">⚡</span> Edge Computing</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header flex-between">
+      <div>
+        <h1 class="page-title">📋 My Reports</h1>
+        <p class="page-subtitle">DDQN-managed task distribution across Edge & Cloud</p>
+      </div>
+      <a href="{% url 'tasks:submit' %}" class="btn btn-primary">+ Submit Report</a>
+    </div>
+
+    {% if tasks %}
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Task ID</th><th>Type</th><th>Priority</th><th>Size</th><th>DDQN</th><th>Target</th><th>Latency</th><th>Energy</th><th>Status</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+          {% for task in tasks %}
+          <tr>
+            <td><a href="{% url 'tasks:detail' task.task_id %}" class="hash-text" style="text-decoration:none;">{{ task.task_id|slice:":14" }}...</a></td>
+            <td>{{ task.task_type }}</td>
+            <td><span class="badge {% if task.priority == 'critical' %}badge-red{% elif task.priority == 'high' %}badge-orange{% elif task.priority == 'normal' %}badge-blue{% else %}badge-gray{% endif %}">{{ task.priority }}</span></td>
+            <td>{{ task.data_size|floatformat:1 }}MB</td>
+            <td>
+              <span class="decision-badge {% if task.ddqn_decision == 'EDGE' %}decision-edge{% else %}decision-cloud{% endif %}">
+                {% if task.ddqn_decision == 'EDGE' %}⚡{% else %}☁️{% endif %} {{ task.ddqn_decision }}
+              </span>
+            </td>
+            <td>{{ task.offload_target|upper }}</td>
+            <td>{% if task.latency %}{{ task.latency|floatformat:1 }}ms{% else %}—{% endif %}</td>
+            <td>{% if task.energy %}{{ task.energy|floatformat:3 }}J{% else %}—{% endif %}</td>
+            <td>
+              <span class="badge {% if task.status == 'completed' %}badge-green{% elif task.status == 'failed' %}badge-red{% elif task.status == 'processing' %}badge-blue{% else %}badge-orange{% endif %}">
+                {{ task.status }}
+              </span>
+            </td>
+            <td style="font-size:11px; color:var(--text-muted);">{{ task.created_at|timesince }} ago</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No tasks submitted yet</div>
+        <a href="{% url 'tasks:submit' %}" class="btn btn-primary" style="margin-top:12px;">Submit First Task</a>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

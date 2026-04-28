@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}My Reports — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Vehicle</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'vehicles:submit_hazard' %}" class="sidebar-link"><span class="icon">🚨</span> Report Hazard</a>
+      <a href="{% url 'vehicles:alerts' %}" class="sidebar-link"><span class="icon">🔔</span> Alerts</a>
+      <a href="{% url 'vehicles:my_hazards' %}" class="sidebar-link active"><span class="icon">📝</span> My Reports</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header flex-between">
+      <div>
+        <h1 class="page-title">📝 My Hazard Reports</h1>
+        <p class="page-subtitle">All reports you have submitted to the IoV system</p>
+      </div>
+      <a href="{% url 'vehicles:submit_hazard' %}" class="btn btn-danger">+ New Report</a>
+    </div>
+
+    {% if hazards %}
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Location</th><th>Message</th><th>Severity</th><th>Status</th>
+              <th>DDQN TX</th><th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for h in hazards %}
+          <tr>
+            <td style="color:var(--text-muted); font-size:12px;">{{ h.id }}</td>
+            <td style="font-weight:600; font-size:13px;">{{ h.location }}</td>
+            <td style="max-width:200px; font-size:12px; color:var(--text-secondary);">{{ h.message|truncatechars:60 }}</td>
+            <td>
+              <span class="badge {% if h.severity == 'critical' %}badge-red{% elif h.severity == 'high' %}badge-orange{% elif h.severity == 'medium' %}badge-blue{% else %}badge-gray{% endif %}">
+                {{ h.severity }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if h.status == 'approved' %}badge-green{% elif h.status == 'rejected' %}badge-red{% else %}badge-orange{% endif %}">
+                {% if h.status == 'approved' %}✅{% elif h.status == 'rejected' %}❌{% else %}⏳{% endif %} {{ h.status }}
+              </span>
+            </td>
+            <td>
+              {% if h.blockchain_tx_hash %}
+              <span class="hash-text">{{ h.blockchain_tx_hash|slice:":12" }}...</span>
+              {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+            </td>
+            <td style="font-size:11px; color:var(--text-muted);">{{ h.created_at|date:"d M Y H:i" }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No hazard reports submitted yet</div>
+        <a href="{% url 'vehicles:submit_hazard' %}" class="btn btn-danger" style="margin-top:16px;">🚨 Submit First Report</a>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

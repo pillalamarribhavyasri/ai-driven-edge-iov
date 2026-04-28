@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Security Dashboard — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <a href="{% url 'security:dashboard' %}" class="sidebar-link active"><span class="icon">🔒</span> Dashboard</a>
+      <a href="{% url 'security:encrypt' %}" class="sidebar-link"><span class="icon">🔐</span> Encrypt Data</a>
+      <a href="{% url 'security:zkp' %}" class="sidebar-link"><span class="icon">🔑</span> ZKP Verify</a>
+      <a href="{% url 'security:access_control' %}" class="sidebar-link"><span class="icon">🛡️</span> Access Control</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🔒 Security Dashboard</h1>
+      <p class="page-subtitle">AES Encryption, ZKP Verification, ABE Access Control & Audit Logs</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="stats-grid mb-3">
+      <a href="{% url 'security:encrypt' %}" style="text-decoration:none;">
+        <div class="stat-card" style="cursor:pointer;">
+          <div class="stat-icon">🔐</div>
+          <div class="stat-value" style="font-size:20px;">Encrypt</div>
+          <div class="stat-label">AES-128 Fernet Encryption</div>
+        </div>
+      </a>
+      <a href="{% url 'security:zkp' %}" style="text-decoration:none;">
+        <div class="stat-card purple" style="cursor:pointer;">
+          <div class="stat-icon purple">🔑</div>
+          <div class="stat-value" style="font-size:20px;">ZKP</div>
+          <div class="stat-label">Zero-Knowledge Proof</div>
+        </div>
+      </a>
+      <a href="{% url 'security:access_control' %}" style="text-decoration:none;">
+        <div class="stat-card green" style="cursor:pointer;">
+          <div class="stat-icon green">🛡️</div>
+          <div class="stat-value" style="font-size:20px;">ABE</div>
+          <div class="stat-label">Attribute-Based Access</div>
+        </div>
+      </a>
+      <div class="stat-card orange">
+        <div class="stat-icon orange">📋</div>
+        <div class="stat-value">{{ audit_logs|length }}</div>
+        <div class="stat-label">Audit Log Entries</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Recent Audit Logs -->
+      <div class="card">
+        <div class="card-title">📋 Recent Audit Logs</div>
+        {% if audit_logs %}
+        <div style="display:flex; flex-direction:column; gap:8px; max-height:350px; overflow-y:auto;">
+          {% for log in audit_logs %}
+          <div style="background:rgba({% if log.success %}16,185,129{% else %}239,68,68{% endif %},0.05); border:1px solid rgba({% if log.success %}16,185,129{% else %}239,68,68{% endif %},0.15); border-radius:6px; padding:10px 12px;">
+            <div class="flex-between">
+              <span style="font-size:12px; font-weight:600; color:var(--text-primary);">{{ log.action|upper }}</span>
+              <span class="badge {% if log.success %}badge-green{% else %}badge-red{% endif %}" style="font-size:10px;">{% if log.success %}✅{% else %}❌{% endif %}</span>
+            </div>
+            <div style="font-size:11px; color:var(--text-secondary); margin-top:3px;">{{ log.description|truncatechars:60 }}</div>
+            <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">{{ log.user }} • {{ log.timestamp|timesince }} ago</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-state-text">No audit log entries</div></div>
+        {% endif %}
+      </div>
+
+      <!-- ZKP Records -->
+      <div class="card">
+        <div class="card-title">🔑 ZKP Verification Records</div>
+        {% if zkp_records %}
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Challenge</th><th>Proof Hash</th><th>Time (ms)</th><th>Result</th></tr></thead>
+            <tbody>
+            {% for z in zkp_records %}
+            <tr>
+              <td class="hash-text" style="font-size:10px;">{{ z.challenge|slice:":12" }}...</td>
+              <td class="hash-text" style="font-size:10px;">{{ z.proof_hash|slice:":12" }}...</td>
+              <td>{{ z.verification_time|floatformat:2 }}</td>
+              <td><span class="badge {% if z.is_verified %}badge-green{% else %}badge-red{% endif %}">{% if z.is_verified %}✅ Verified{% else %}❌ Failed{% endif %}</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">🔑</div>
+          <div class="empty-state-text">No ZKP verifications</div>
+          <a href="{% url 'security:zkp' %}" class="btn btn-primary btn-sm" style="margin-top:10px;">Run ZKP</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

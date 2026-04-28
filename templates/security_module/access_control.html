@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Access Control — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <a href="{% url 'security:dashboard' %}" class="sidebar-link"><span class="icon">🔒</span> Dashboard</a>
+      <a href="{% url 'security:encrypt' %}" class="sidebar-link"><span class="icon">🔐</span> Encrypt Data</a>
+      <a href="{% url 'security:zkp' %}" class="sidebar-link"><span class="icon">🔑</span> ZKP Verify</a>
+      <a href="{% url 'security:access_control' %}" class="sidebar-link active"><span class="icon">🛡️</span> Access Control</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🛡️ Attribute-Based Access Control</h1>
+      <p class="page-subtitle">ABE policy engine managing role-based permissions for IoV resources</p>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Access Control Policies</div>
+      {% if policies %}
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Role</th><th>Resource</th><th>Read</th><th>Write</th><th>Delete</th></tr></thead>
+          <tbody>
+          {% for p in policies %}
+          <tr>
+            <td><span class="badge {% if p.role == 'admin' %}badge-purple{% elif p.role == 'node' %}badge-cyan{% else %}badge-blue{% endif %}">{{ p.role|upper }}</span></td>
+            <td style="font-weight:600;">{{ p.resource }}</td>
+            <td>{% if p.can_read %}<span style="color:var(--accent-green); font-weight:700;">✅</span>{% else %}<span style="color:var(--text-muted);">❌</span>{% endif %}</td>
+            <td>{% if p.can_write %}<span style="color:var(--accent-green); font-weight:700;">✅</span>{% else %}<span style="color:var(--text-muted);">❌</span>{% endif %}</td>
+            <td>{% if p.can_delete %}<span style="color:var(--accent-green); font-weight:700;">✅</span>{% else %}<span style="color:var(--text-muted);">❌</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-state-icon">🛡️</div><div class="empty-state-text">No policies defined yet (run seed data)</div></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

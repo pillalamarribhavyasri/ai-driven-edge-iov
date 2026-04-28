@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Task {{ task.task_id }} — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="main-content" style="max-width:900px; margin:0 auto;">
+  <div class="page-header">
+    <a href="{% url 'tasks:list' %}" style="color:var(--accent-blue); font-size:13px; text-decoration:none;">← Back to Tasks</a>
+    <h1 class="page-title" style="margin-top:8px;">📋 Task Details</h1>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Task Information</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="metric-row"><span class="metric-label">Task ID</span><span class="hash-text">{{ task.task_id }}</span></div>
+        <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">{{ task.task_type }}</span></div>
+        <div class="metric-row"><span class="metric-label">Priority</span>
+          <span class="badge {% if task.priority == 'critical' %}badge-red{% elif task.priority == 'high' %}badge-orange{% else %}badge-blue{% endif %}">{{ task.priority }}</span>
+        </div>
+        <div class="metric-row"><span class="metric-label">Data Size</span><span class="metric-value">{{ task.data_size|floatformat:2 }} MB</span></div>
+        <div class="metric-row"><span class="metric-label">CPU Required</span><span class="metric-value">{{ task.cpu_required|floatformat:1 }}%</span></div>
+        <div class="metric-row"><span class="metric-label">Status</span>
+          <span class="badge {% if task.status == 'completed' %}badge-green{% elif task.status == 'failed' %}badge-red{% else %}badge-orange{% endif %}">{{ task.status }}</span>
+        </div>
+        <div class="metric-row"><span class="metric-label">Submitted</span><span class="metric-value" style="font-size:12px;">{{ task.created_at|date:"d M Y H:i:s" }}</span></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(16,185,129,0.3);">
+      <div class="card-title">🤖 DDQN Result</div>
+      <div style="text-align:center; padding:20px 0;">
+        <div style="font-size:48px; margin-bottom:12px;">{% if task.ddqn_decision == 'EDGE' %}⚡{% else %}☁️{% endif %}</div>
+        <div class="decision-badge {% if task.ddqn_decision == 'EDGE' %}decision-edge{% else %}decision-cloud{% endif %}" style="font-size:18px; padding:10px 24px;">
+          {{ task.ddqn_decision }}
+        </div>
+        <div style="margin-top:20px; display:flex; flex-direction:column; gap:12px;">
+          <div class="metric-row"><span class="metric-label">Latency</span><span class="metric-value" style="color:var(--accent-green);">{{ task.latency|floatformat:2 }}ms</span></div>
+          <div class="metric-row"><span class="metric-label">Energy</span><span class="metric-value" style="color:var(--accent-cyan);">{{ task.energy|floatformat:4 }}J</span></div>
+          <div class="metric-row"><span class="metric-label">Target</span><span class="metric-value">{{ task.offload_target|upper }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-2">
+    <div class="card-title">🗂️ Orchestration Logs</div>
+    {% if logs %}
+    <div class="timeline">
+      {% for log in logs %}
+      <div class="timeline-item">
+        <div class="timeline-time">{{ log.timestamp|date:"H:i:s" }} — {{ log.performed_by }}</div>
+        <div class="timeline-content">{{ log.action }}</div>
+        {% if log.notes %}<div class="text-xs text-muted mt-1">{{ log.notes }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-text">No orchestration logs</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

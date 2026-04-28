@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Review Hazard — Admin{% endblock %}
+{% block content %}
+<div class="main-content" style="max-width:800px; margin:0 auto;">
+  <div class="page-header">
+    <a href="{% url 'admin_panel:hazard_list' %}" style="color:var(--accent-blue); font-size:13px; text-decoration:none;">← Back to Hazards</a>
+    <h1 class="page-title" style="margin-top:8px;">⚠️ Review Hazard Report #{{ hazard.id }}</h1>
+  </div>
+
+  <div class="card mb-3" style="border-color:rgba(245,158,11,0.3);">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div class="metric-row"><span class="metric-label">Reporter</span><span class="metric-value">{{ hazard.reporter.username }}</span></div>
+      <div class="metric-row"><span class="metric-label">Severity</span>
+        <span class="badge {% if hazard.severity == 'critical' %}badge-red{% elif hazard.severity == 'high' %}badge-orange{% else %}badge-blue{% endif %}">{{ hazard.severity }}</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">Location</span><span class="metric-value">{{ hazard.location }}</span></div>
+      <div class="metric-row"><span class="metric-label">Status</span>
+        <span class="badge {% if hazard.status == 'approved' %}badge-green{% elif hazard.status == 'rejected' %}badge-red{% else %}badge-orange{% endif %}">{{ hazard.status }}</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">Submitted</span><span class="metric-value" style="font-size:12px;">{{ hazard.created_at|date:"d M Y H:i" }}</span></div>
+      <div class="metric-row"><span class="metric-label">Broadcasted</span><span class="metric-value">{% if hazard.is_broadcasted %}✅ Yes{% else %}❌ No{% endif %}</span></div>
+    </div>
+    {% if hazard.blockchain_tx_hash %}
+    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <span class="metric-label">Blockchain TX: </span>
+      <span class="hash-text">{{ hazard.blockchain_tx_hash }}</span>
+    </div>
+    {% endif %}
+    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <div class="metric-label" style="margin-bottom:8px;">Hazard Message</div>
+      <p style="color:var(--text-primary); font-size:14px; line-height:1.7; background:rgba(15,22,41,0.5); padding:14px; border-radius:8px; border:1px solid var(--border);">
+        {{ hazard.message }}
+      </p>
+    </div>
+  </div>
+
+  {% if hazard.status == 'pending' %}
+  <div class="card" style="border-color:rgba(59,130,246,0.3);">
+    <div class="card-title">Review Action</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Admin Notes</label>
+        <textarea name="admin_notes" class="form-control" rows="3" placeholder="Optional notes about this decision..."></textarea>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button type="submit" name="action" value="approve" class="btn btn-success btn-lg" style="flex:1;">
+          ✅ Approve & Broadcast to All Vehicles
+        </button>
+        <button type="submit" name="action" value="reject" class="btn btn-danger btn-lg" style="flex:1;">
+          ❌ Reject Report
+        </button>
+      </div>
+    </form>
+    <div style="margin-top:12px; background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; font-size:12px; color:var(--text-secondary);">
+      📢 Approving will automatically broadcast this hazard alert to ALL registered vehicles in the system.
+    </div>
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="card-title">Decision Made</div>
+    <div style="text-align:center; padding:20px;">
+      <div style="font-size:48px; margin-bottom:12px;">{% if hazard.status == 'approved' %}✅{% else %}❌{% endif %}</div>
+      <div style="font-weight:700; font-size:18px; color:{% if hazard.status == 'approved' %}var(--accent-green){% else %}var(--accent-red){% endif %};">
+        {{ hazard.status|upper }}
+      </div>
+      {% if hazard.admin_notes %}
+      <div style="margin-top:12px; color:var(--text-secondary); font-size:13px;">Notes: {{ hazard.admin_notes }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

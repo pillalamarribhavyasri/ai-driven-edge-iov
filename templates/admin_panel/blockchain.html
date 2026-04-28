@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Admin Blockchain — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Admin Panel</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'admin_panel:hazard_list' %}" class="sidebar-link"><span class="icon">⚠️</span> Hazards</a>
+      <a href="{% url 'admin_panel:performance' %}" class="sidebar-link"><span class="icon">📊</span> Performance</a>
+      <a href="{% url 'admin_panel:blockchain' %}" class="sidebar-link active"><span class="icon">⛓️</span> Blockchain</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">⛓️ Blockchain Ledger (Admin)</h1>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🧱 All Blocks</div>
+        {% for block in blocks %}
+        <div class="block-card mb-2" style="margin-bottom:10px;">
+          <div class="flex-between">
+            <div><span class="block-index">BLOCK #{{ block.index }}</span>{% if block.is_genesis %} <span class="badge badge-cyan">GENESIS</span>{% endif %}</div>
+            <span style="font-size:11px; color:var(--text-muted);">{{ block.timestamp|date:"d M H:i" }}</span>
+          </div>
+          <div class="block-hash mt-1">{{ block.current_hash }}</div>
+          <div class="text-xs text-muted mt-1">Validator: {{ block.validator }} • Nonce: {{ block.nonce }}</div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="empty-state-text">No blocks</div></div>
+        {% endfor %}
+      </div>
+      <div class="card">
+        <div class="card-title">📄 All Transactions</div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Hash</th><th>Type</th><th>Sender</th><th>Block</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for tx in txs %}
+            <tr>
+              <td><span class="hash-text" style="font-size:10px;">{{ tx.tx_hash|slice:":14" }}...</span></td>
+              <td><span class="badge {% if tx.tx_type == 'hazard' %}badge-red{% elif tx.tx_type == 'task' %}badge-blue{% else %}badge-purple{% endif %}">{{ tx.tx_type }}</span></td>
+              <td style="font-size:12px;">{{ tx.sender|truncatechars:15 }}</td>
+              <td>{% if tx.block %}<span style="color:var(--accent-cyan);">#{{ tx.block.index }}</span>{% else %}—{% endif %}</td>
+              <td><span class="badge {% if tx.is_validated %}badge-green{% else %}badge-orange{% endif %}">{% if tx.is_validated %}✅{% else %}⏳{% endif %}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No transactions</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

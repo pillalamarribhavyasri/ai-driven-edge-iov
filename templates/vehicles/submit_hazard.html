@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Report Hazard — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Vehicle</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'vehicles:submit_hazard' %}" class="sidebar-link active"><span class="icon">🚨</span> Report Hazard</a>
+      <a href="{% url 'vehicles:alerts' %}" class="sidebar-link"><span class="icon">🔔</span> Alerts</a>
+      <a href="{% url 'vehicles:send_message' %}" class="sidebar-link"><span class="icon">💬</span> Send Message</a>
+      <a href="{% url 'vehicles:my_hazards' %}" class="sidebar-link"><span class="icon">📝</span> My Reports</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="{% url 'tasks:submit' %}" class="sidebar-link"><span class="icon">➕</span> Submit Task</a>
+      <a href="{% url 'edge:dashboard' %}" class="sidebar-link"><span class="icon">⚡</span> Edge Computing</a>
+      <a href="{% url 'blockchain:dashboard' %}" class="sidebar-link"><span class="icon">⛓️</span> Blockchain</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🚨 Report Road Hazard</h1>
+      <p class="page-subtitle">Submit a hazard report — processed by DDQN edge computing and secured on blockchain</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="grid-column: span 1;">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Hazard Message</label>
+            <textarea name="message" class="form-control" placeholder="Describe the hazard e.g. 'Pothole near pillar 1555, Highway NH8'" required rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" placeholder="e.g. Pillar 1555, NH8, Delhi" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Severity Level</label>
+              <select name="severity" class="form-control">
+                <option value="low">🟢 Low</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="high">🔴 High</option>
+                <option value="critical">⛔ Critical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Latitude (optional)</label>
+              <input type="number" name="latitude" class="form-control" placeholder="28.7041" step="0.0001">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude (optional)</label>
+            <input type="number" name="longitude" class="form-control" placeholder="77.1025" step="0.0001">
+          </div>
+          <button type="submit" class="btn btn-danger btn-full btn-lg">
+            🚨 Submit Hazard Report
+          </button>
+        </form>
+      </div>
+
+      <!-- Info Panel -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card" style="border-color:rgba(59,130,246,0.3);">
+          <div class="card-title">🤖 DDQN Processing Flow</div>
+          <div class="timeline" style="margin-top:8px;">
+            <div class="timeline-item">
+              <div class="timeline-content" style="color:var(--accent-blue); font-weight:600;">1. Submit Report</div>
+              <div class="timeline-time">Your hazard is received by the IoV system</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-content" style="color:var(--accent-purple); font-weight:600;">2. DDQN Decision</div>
+              <div class="timeline-time">AI decides: process at Edge or Cloud</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-content" style="color:var(--accent-cyan); font-weight:600;">3. PBFT Consensus</div>
+              <div class="timeline-time">4 validator nodes reach consensus</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-content" style="color:var(--accent-green); font-weight:600;">4. Blockchain Record</div>
+              <div class="timeline-time">Data immutably stored on ledger</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-content" style="color:var(--accent-orange); font-weight:600;">5. Admin Review</div>
+              <div class="timeline-time">Admin approves → broadcasts to all vehicles</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(245,158,11,0.3);">
+          <div class="card-title">📊 Severity Guide</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="flex-between"><span class="badge badge-gray">🟢 Low</span><span class="text-sm text-secondary">Minor obstruction, no immediate danger</span></div>
+            <div class="flex-between"><span class="badge badge-blue">🟡 Medium</span><span class="text-sm text-secondary">Road damage, caution advised</span></div>
+            <div class="flex-between"><span class="badge badge-orange">🔴 High</span><span class="text-sm text-secondary">Dangerous hazard, immediate awareness</span></div>
+            <div class="flex-between"><span class="badge badge-red">⛔ Critical</span><span class="text-sm text-secondary">Life-threatening — priority processing</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

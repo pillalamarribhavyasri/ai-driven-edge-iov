@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Edge Metrics — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Edge Computing</div>
+      <a href="{% url 'edge:dashboard' %}" class="sidebar-link"><span class="icon">⚡</span> Overview</a>
+      <a href="{% url 'edge:run_ddqn' %}" class="sidebar-link"><span class="icon">🤖</span> Run DDQN</a>
+     
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">📊 System Metrics</h1>
+      <p class="page-subtitle">Real-time edge server performance monitoring</p>
+    </div>
+    <div class="card">
+      {% if metrics %}
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Server</th><th>CPU %</th><th>Memory %</th><th>Bandwidth</th><th>Tasks</th><th>Avg Latency</th><th>Energy</th><th>Recorded</th></tr></thead>
+          <tbody>
+          {% for m in metrics %}
+          <tr>
+            <td style="font-weight:600;">{{ m.edge_server.name }}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="progress-bar-container" style="width:60px; height:6px;">
+                  <div class="progress-bar {% if m.cpu_usage > 80 %}red{% elif m.cpu_usage > 60 %}orange{% else %}green{% endif %}" style="width:{{ m.cpu_usage }}%;"></div>
+                </div>
+                <span style="font-size:12px;">{{ m.cpu_usage|floatformat:1 }}%</span>
+              </div>
+            </td>
+            <td>{{ m.memory_usage|floatformat:1 }}%</td>
+            <td>{{ m.network_bandwidth|floatformat:1 }} Mbps</td>
+            <td>{{ m.tasks_processed }}</td>
+            <td>{{ m.avg_latency|floatformat:2 }}ms</td>
+            <td>{{ m.energy_consumed|floatformat:3 }}J</td>
+            <td style="font-size:11px; color:var(--text-muted);">{{ m.recorded_at|date:"H:i:s" }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">No metrics recorded yet</div></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

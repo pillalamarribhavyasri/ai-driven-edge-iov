@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Block #{{ block.index }} — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="main-content" style="max-width:900px; margin:0 auto;">
+  <div class="page-header">
+    <a href="{% url 'blockchain:dashboard' %}" style="color:var(--accent-blue); font-size:13px; text-decoration:none;">← Back to Blockchain</a>
+    <h1 class="page-title" style="margin-top:8px;">🧱 Block #{{ block.index }}</h1>
+  </div>
+
+  <div class="card mb-3" style="border-color:rgba(6,182,212,0.3);">
+    <div class="card-title">Block Header</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="metric-row">
+        <span class="metric-label">Block Index</span>
+        <span class="metric-value" style="color:var(--accent-cyan);">#{{ block.index }}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Validator</span>
+        <span class="metric-value">{{ block.validator }}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Timestamp</span>
+        <span class="metric-value">{{ block.timestamp|date:"d M Y H:i:s" }}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Nonce</span>
+        <span class="metric-value font-mono">{{ block.nonce }}</span>
+      </div>
+      <div>
+        <div class="metric-label" style="margin-bottom:6px;">Current Hash</div>
+        <div class="hash-text" style="font-size:13px; word-break:break-all; padding:10px;">{{ block.current_hash }}</div>
+      </div>
+      <div>
+        <div class="metric-label" style="margin-bottom:6px;">Previous Hash</div>
+        <div class="hash-text" style="font-size:13px; word-break:break-all; padding:10px; background:rgba(139,92,246,0.08); color:var(--accent-purple);">{{ block.previous_hash }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📄 Block Data & Transactions</div>
+    {% if transactions %}
+    <div class="table-container">
+      <table>
+        <thead><tr><th>TX Hash</th><th>Type</th><th>Sender</th><th>PBFT Votes</th><th>Validated</th></tr></thead>
+        <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td><span class="hash-text">{{ tx.tx_hash|slice:":20" }}...</span></td>
+          <td><span class="badge {% if tx.tx_type == 'hazard' %}badge-red{% elif tx.tx_type == 'task' %}badge-blue{% else %}badge-purple{% endif %}">{{ tx.tx_type }}</span></td>
+          <td>{{ tx.sender }}</td>
+          <td>{{ tx.pbft_votes }}/{{ tx.pbft_required }}</td>
+          <td><span class="badge {% if tx.is_validated %}badge-green{% else %}badge-orange{% endif %}">{% if tx.is_validated %}✅{% else %}⏳{% endif %}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="font-size:13px; color:var(--text-muted); padding:12px;">No transaction records for this block.</div>
+    {% endif %}
+
+    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <div class="metric-label" style="margin-bottom:8px;">Raw Data Payload</div>
+      <pre style="background:rgba(15,22,41,0.8); border:1px solid var(--border); border-radius:8px; padding:16px; font-size:12px; color:var(--accent-green); overflow-x:auto; white-space:pre-wrap;">{{ block.data }}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Blockchain Integrity — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="main-content" style="max-width:900px; margin:0 auto;">
+  <div class="page-header">
+    <h1 class="page-title">✅ Blockchain Integrity Verification</h1>
+    <p class="page-subtitle">SHA-256 hash chain verification for all blocks</p>
+  </div>
+  <div class="card">
+    {% if results %}
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for r in results %}
+      <div style="background:{% if r.valid %}rgba(16,185,129,0.07){% else %}rgba(239,68,68,0.07){% endif %}; border:1px solid {% if r.valid %}rgba(16,185,129,0.25){% else %}rgba(239,68,68,0.25){% endif %}; border-radius:8px; padding:14px 18px;">
+        <div class="flex-between">
+          <div>
+            <span style="font-weight:700; color:var(--text-primary);">Block #{{ r.block.index }}</span>
+            <span class="hash-text" style="margin-left:12px;">{{ r.block.current_hash|slice:":20" }}...</span>
+          </div>
+          <span class="badge {% if r.valid %}badge-green{% else %}badge-red{% endif %}">
+            {% if r.valid %}✅ VALID{% else %}❌ TAMPERED{% endif %}
+          </span>
+        </div>
+        {% if not r.valid %}
+        <div style="margin-top:8px; font-size:12px; color:var(--accent-red);">⚠️ {{ r.reason }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">⛓️</div><div class="empty-state-text">No blocks to verify</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

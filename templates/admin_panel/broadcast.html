@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Broadcast Alert — Admin{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Admin Panel</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'admin_panel:broadcast' %}" class="sidebar-link active"><span class="icon">📢</span> Broadcast</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">📢 Broadcast Alert</h1>
+      <p class="page-subtitle">Send a custom alert to all registered vehicles</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📢 Compose Broadcast</div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Alert Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Road Closure: NH8 Sector 5" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alert Message</label>
+            <textarea name="message" class="form-control" rows="5" placeholder="Detailed alert message for all vehicles..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-control">
+              <option value="info">ℹ️ Info</option>
+              <option value="warning" selected>⚠️ Warning</option>
+              <option value="critical">⛔ Critical</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-warning btn-full btn-lg">
+            📡 Broadcast to All Vehicles
+          </button>
+        </form>
+      </div>
+      <div class="card" style="border-color:rgba(245,158,11,0.3);">
+        <div class="card-title">📡 Broadcast Info</div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+          Broadcasting an alert will send notifications to all registered vehicles immediately. Use this for urgent road safety announcements.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:12px;"><span>ℹ️</span><div><div style="font-weight:600; font-size:13px;">Info</div><div style="font-size:12px; color:var(--text-secondary);">General information, no immediate action</div></div></div>
+          <div style="display:flex; gap:12px;"><span>⚠️</span><div><div style="font-weight:600; font-size:13px;">Warning</div><div style="font-size:12px; color:var(--text-secondary);">Caution advised, take note</div></div></div>
+          <div style="display:flex; gap:12px;"><span>⛔</span><div><div style="font-weight:600; font-size:13px;">Critical</div><div style="font-size:12px; color:var(--text-secondary);">Immediate action required, life safety</div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

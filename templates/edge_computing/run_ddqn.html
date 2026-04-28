@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Run DDQN — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Edge Computing</div>
+      <a href="{% url 'edge:dashboard' %}" class="sidebar-link"><span class="icon">⚡</span> Overview</a>
+      <a href="{% url 'edge:run_ddqn' %}" class="sidebar-link active"><span class="icon">🤖</span> Run DDQN</a>
+        
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🤖 DDQN Decision Engine</h1>
+      <p class="page-subtitle">Manually run the Double Deep Q-Network to decide edge vs cloud offloading</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🎛️ Task Parameters</div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Task Priority</label>
+              <select name="task_priority" class="form-control">
+                <option value="low">🟢 Low</option>
+                <option value="normal" selected>🟡 Normal</option>
+                <option value="high">🔴 High</option>
+                <option value="critical">⛔ Critical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Task Size (MB)</label>
+              <input type="number" name="task_size" class="form-control" value="1.0" step="0.1" min="0.1" max="100">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Server Load (%)</label>
+              <input type="range" name="server_load" id="loadSlider" min="0" max="100" value="50"
+                     oninput="document.getElementById('loadVal').textContent=this.value+'%'"
+                     style="width:100%; accent-color:var(--accent-blue);">
+              <div style="text-align:center; color:var(--accent-blue); font-weight:700; margin-top:4px;" id="loadVal">50%</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Distance (km)</label>
+              <input type="number" name="distance_km" class="form-control" value="5.0" step="0.5" min="0.1" max="50">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Network Latency (ms)</label>
+            <input type="number" name="network_latency" class="form-control" value="20" step="1" min="1" max="200">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">
+            🚀 Execute DDQN Decision
+          </button>
+        </form>
+      </div>
+
+      <div class="card" style="border-color:rgba(139,92,246,0.3);">
+        <div class="card-title">🧠 DDQN Algorithm Explained</div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+          <p style="margin-bottom:12px;">The <strong style="color:var(--accent-purple);">Double Deep Q-Network (DDQN)</strong> separates action selection and evaluation to reduce overestimation bias.</p>
+          <div style="background:rgba(15,22,41,0.8); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:monospace; font-size:12px;">
+            <div style="color:var(--accent-cyan);">// State Space</div>
+            <div style="color:var(--text-secondary);">s = [priority, load, distance, latency, size]</div>
+            <br>
+            <div style="color:var(--accent-cyan);">// Q-Values</div>
+            <div style="color:var(--accent-green);">Q(s, EDGE) = 0.40×priority - 0.30×load...</div>
+            <div style="color:var(--accent-blue);">Q(s, CLOUD) = 0.10×priority + 0.20×load...</div>
+            <br>
+            <div style="color:var(--accent-cyan);">// Decision</div>
+            <div style="color:var(--text-primary);">a* = argmax[Q(s, EDGE), Q(s, CLOUD)]</div>
+          </div>
+          <p style="margin-top:12px;">Hard rules override: critical priority forces EDGE, >95% load forces CLOUD.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

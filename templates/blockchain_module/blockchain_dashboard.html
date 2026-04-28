@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Blockchain — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Blockchain</div>
+      <a href="{% url 'blockchain:dashboard' %}" class="sidebar-link active"><span class="icon">⛓️</span> All Blocks</a>
+      <a href="{% url 'vehicles:blockchain_history' %}" class="sidebar-link"><span class="icon">📜</span> My Transactions</a>
+      <a href="{% url 'blockchain:pbft_log' %}" class="sidebar-link"><span class="icon">🔄</span> PBFT Log</a>
+      <a href="{% url 'blockchain:verify' %}" class="sidebar-link"><span class="icon">✅</span> Verify Chain</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">⛓️ Blockchain Ledger</h1>
+      <p class="page-subtitle">Immutable distributed ledger for IoV data</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">⛓️</div><div class="stat-value">{{ total_blocks }}</div><div class="stat-label">Total Blocks</div></div>
+      <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">{{ validated_txs }}</div><div class="stat-label">Validated TXs</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">⏳</div><div class="stat-value">{{ pending_txs }}</div><div class="stat-label">Pending TXs</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🧱 Latest Blocks</div>
+        {% if blocks %}
+        {% for block in blocks %}
+        <a href="{% url 'blockchain:block_detail' block.index %}" style="text-decoration:none;">
+          <div class="block-card mb-2" style="margin-bottom:10px;">
+            <div class="flex-between">
+              <div>
+                <span class="block-index">BLOCK #{{ block.index }}</span>
+                {% if block.is_genesis %}<span class="badge badge-cyan" style="margin-left:8px; font-size:10px;">GENESIS</span>{% endif %}
+              </div>
+              <span style="font-size:11px; color:var(--text-muted);">{{ block.timestamp|date:"H:i:s" }}</span>
+            </div>
+            <div class="block-hash mt-1">{{ block.current_hash }}</div>
+            <div class="flex-between mt-1">
+              <span style="font-size:11px; color:var(--text-muted);">Validator: {{ block.validator }}</span>
+              <span style="font-size:11px; color:var(--accent-cyan);">↗ View</span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state"><div class="empty-state-icon">🧱</div><div class="empty-state-text">No blocks yet</div></div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-title">📄 Recent Transactions</div>
+        {% if transactions %}
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Hash</th><th>Type</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody>
+            {% for tx in transactions %}
+            <tr>
+              <td><span class="hash-text">{{ tx.tx_hash|slice:":14" }}...</span></td>
+              <td><span class="badge {% if tx.tx_type == 'hazard' %}badge-red{% elif tx.tx_type == 'task' %}badge-blue{% else %}badge-purple{% endif %}">{{ tx.tx_type }}</span></td>
+              <td>
+                {% if tx.is_validated %}<span class="badge badge-green">✅ Valid</span>
+                {% else %}<span class="badge badge-orange">⏳ Pending</span>{% endif %}
+              </td>
+              <td style="font-size:11px; color:var(--text-muted);">{{ tx.created_at|timesince }} ago</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-state-text">No transactions</div></div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

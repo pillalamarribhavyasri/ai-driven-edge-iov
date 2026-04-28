@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Blockchain History — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Vehicle</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Blockchain</div>
+      <a href="{% url 'blockchain:dashboard' %}" class="sidebar-link"><span class="icon">⛓️</span> All Blocks</a>
+      <a href="{% url 'vehicles:blockchain_history' %}" class="sidebar-link active"><span class="icon">📜</span> My Transactions</a>
+      <a href="{% url 'blockchain:pbft_log' %}" class="sidebar-link"><span class="icon">🔄</span> PBFT Log</a>
+      <a href="{% url 'blockchain:verify' %}" class="sidebar-link"><span class="icon">✅</span> Verify Chain</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">📜 My Blockchain Transactions</h1>
+      <p class="page-subtitle">Immutable records of your activity on the IoV blockchain ledger</p>
+    </div>
+
+    {% if transactions %}
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>TX Hash</th><th>Type</th><th>Block</th><th>PBFT Votes</th><th>Status</th><th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for tx in transactions %}
+          <tr>
+            <td><span class="hash-text">{{ tx.tx_hash|slice:":20" }}...</span></td>
+            <td>
+              <span class="badge {% if tx.tx_type == 'hazard' %}badge-red{% elif tx.tx_type == 'task' %}badge-blue{% elif tx.tx_type == 'message' %}badge-purple{% else %}badge-gray{% endif %}">
+                {{ tx.tx_type }}
+              </span>
+            </td>
+            <td>
+              {% if tx.block %}
+              <span style="color:var(--accent-cyan); font-weight:600;">#{{ tx.block.index }}</span>
+              {% else %}<span style="color:var(--text-muted);">Unconfirmed</span>{% endif %}
+            </td>
+            <td>
+              <span style="font-weight:600; color:{% if tx.pbft_votes >= tx.pbft_required %}var(--accent-green){% else %}var(--accent-orange){% endif %};">
+                {{ tx.pbft_votes }}/{{ tx.pbft_required }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if tx.is_validated %}badge-green{% else %}badge-orange{% endif %}">
+                {% if tx.is_validated %}✅ Validated{% else %}⏳ Pending{% endif %}
+              </span>
+            </td>
+            <td style="font-size:11px; color:var(--text-muted);">{{ tx.created_at|date:"d M Y H:i:s" }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon">⛓️</div>
+        <div class="empty-state-text">No blockchain transactions yet</div>
+        <div class="empty-state-sub">Submit a hazard report or send a message to create transactions</div>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

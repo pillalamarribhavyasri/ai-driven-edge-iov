@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Alerts — IoV EdgeChain{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Vehicle</div>
+      <a href="{% url 'vehicles:dashboard' %}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{% url 'vehicles:submit_hazard' %}" class="sidebar-link"><span class="icon">🚨</span> Report Hazard</a>
+      <a href="{% url 'vehicles:alerts' %}" class="sidebar-link active"><span class="icon">🔔</span> Alerts</a>
+      <a href="{% url 'vehicles:send_message' %}" class="sidebar-link"><span class="icon">💬</span> Send Message</a>
+      <a href="{% url 'vehicles:my_hazards' %}" class="sidebar-link"><span class="icon">📝</span> My Reports</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🔔 Alert Notifications</h1>
+      <p class="page-subtitle">Real-time hazard alerts broadcasted by admin</p>
+    </div>
+
+    {% if alerts or broadcasts %}
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      {% for alert in alerts %}
+      <div class="card" style="border-left:4px solid {% if alert.hazard_report.severity == 'critical' %}var(--accent-red){% elif alert.hazard_report.severity == 'high' %}var(--accent-orange){% else %}var(--accent-blue){% endif %}; padding:20px;">
+        <div class="flex-between flex-wrap" style="gap:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:24px;">{% if alert.hazard_report.severity == 'critical' %}⛔{% elif alert.hazard_report.severity == 'high' %}🔴{% elif alert.hazard_report.severity == 'medium' %}⚠️{% else %}ℹ️{% endif %}</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:var(--text-primary);">{{ alert.hazard_report.location }}</div>
+              <div style="font-size:12px; color:var(--text-muted);">Reported by {{ alert.hazard_report.reporter.username }} • {{ alert.sent_at|timesince }} ago</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge {% if alert.hazard_report.severity == 'critical' %}badge-red{% elif alert.hazard_report.severity == 'high' %}badge-orange{% else %}badge-blue{% endif %}">{{ alert.hazard_report.severity }}</span>
+            <span class="badge {% if alert.is_read %}badge-gray{% else %}badge-red{% endif %}">{% if alert.is_read %}READ{% else %}NEW{% endif %}</span>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">{{ alert.hazard_report.message }}</p>
+        {% if alert.hazard_report.blockchain_tx_hash %}
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          ⛓️ Blockchain TX: <span class="hash-text">{{ alert.hazard_report.blockchain_tx_hash|slice:":32" }}...</span>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      {% for broadcast in broadcasts %}
+      <div class="card" style="border-left:4px solid {% if broadcast.severity == 'critical' %}var(--accent-red){% elif broadcast.severity == 'warning' %}var(--accent-orange){% else %}var(--accent-blue){% endif %}; padding:20px;">
+        <div class="flex-between flex-wrap" style="gap:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:24px;">{% if broadcast.severity == 'critical' %}⛔{% elif broadcast.severity == 'warning' %}⚠️{% else %}ℹ️{% endif %}</span>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:var(--text-primary);">{{ broadcast.title }}</div>
+              <div style="font-size:12px; color:var(--text-muted);">Broadcast by {{ broadcast.sent_by }} • {{ broadcast.sent_at|timesince }} ago</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge {% if broadcast.severity == 'critical' %}badge-red{% elif broadcast.severity == 'warning' %}badge-orange{% else %}badge-blue{% endif %}">{{ broadcast.severity|upper }}</span>
+            <span class="badge badge-gray">BROADCAST</span>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">{{ broadcast.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon">🔕</div>
+        <div class="empty-state-text">No alerts yet</div>
+        <div class="empty-state-sub">You'll be notified when admin broadcasts hazard alerts</div>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
