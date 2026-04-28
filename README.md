@@ -21,6 +21,8 @@ Scalable microservices architecture using Docker & Kubernetes
 95% task completion rate
 
 <1.2s blockchain consensus time
+
+
 🛠️ Tech Stack
 Python
 Django
@@ -29,4 +31,3 @@ TensorFlow / PyTorch
 Docker & Kubernetes
 MySQL / PostgreSQL
 
-If you want, I can also give
