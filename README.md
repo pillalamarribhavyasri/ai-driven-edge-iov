@@ -5,12 +5,15 @@ This project presents a Blockchain-Enabled Edge Computing Architecture for Inter
 The system integrates Double Deep Q-Network (DDQN) for intelligent task offloading decisions and a lightweight PBFT consensus mechanism to ensure fast and secure blockchain transactions. It leverages Hyperledger Fabric, Kubernetes-based microservices, and advanced security techniques like Zero-Knowledge Proofs (ZKP) and Attribute-Based Encryption (ABE).
 
 🚀 Key Features
+
 Intelligent task offloading using DDQN (AI-based decision making)
 Low-latency edge computing for real-time vehicular applications
 Secure and tamper-proof blockchain using Hyperledger Fabric
 Lightweight PBFT consensus for fast transaction validation
 Privacy protection using ZKP and ABE
 Scalable microservices architecture using Docker & Kubernetes
+
+
 📊 Results
 30–45% reduction in latency
 ~55% reduction in energy consumption
